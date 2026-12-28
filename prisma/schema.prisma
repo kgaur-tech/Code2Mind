@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String    @id @db.Uuid
+  email     String    @unique
+  name      String?
+  createdAt DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(6)
+  topics    Topic[]
+  concepts  Concept[]
+}
+
+model Topic {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  parentId     String?   @db.Uuid
+  name         String    @db.VarChar(120)
+  description  String?
+  displayOrder Int       @default(0)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(6)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent       Topic?    @relation("TopicTree", fields: [parentId, userId], references: [id, userId], onDelete: Cascade)
+  children     Topic[]   @relation("TopicTree")
+  concepts     Concept[]
+
+  @@unique([id, userId])
+  @@unique([userId, name])
+  @@index([userId, displayOrder])
+  @@index([parentId, userId])
+}
+
+model Concept {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @db.Uuid
+  topicId         String   @db.Uuid
+  title           String   @db.VarChar(160)
+  slug            String   @db.VarChar(180)
+  explanation     String?
+  notes           String?
+  examples        Json     @default("[]") @db.JsonB
+  pseudocode      String?
+  timeComplexity  String?  @db.VarChar(80)
+  spaceComplexity String?  @db.VarChar(80)
+  status          String   @default("not_started") @db.VarChar(30)
+  createdAt       DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(6)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic           Topic    @relation(fields: [topicId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@unique([userId, topicId, slug])
+  @@index([userId, updatedAt])
+  @@index([topicId, userId])
+}
