@@ -11,6 +11,7 @@ import {
   deleteDevelopmentSessionCookie,
   getDevelopmentSessionCookieOptions,
 } from "@/lib/auth/development-cookie";
+import { hasDatabaseUrl } from "@/lib/db/config";
 
 const testSessionSecret = "test-only-session-secret-with-enough-length";
 const testEmail = "dev-test@example.local";
@@ -72,5 +73,13 @@ describe("temporary Development Login Mode", () => {
     expect(developmentOptions.expires.getTime()).toBe(now + 8 * 60 * 60 * 1000);
     expect(developmentOptions.secure).toBe(false);
     expect(productionOptions.secure).toBe(true);
+  });
+
+  it("accepts only configured PostgreSQL URLs for workspace database access", () => {
+    expect(hasDatabaseUrl("postgresql://dev:dev@localhost:5432/code2mind")).toBe(true);
+    expect(hasDatabaseUrl("postgres://dev:dev@localhost:5432/code2mind")).toBe(true);
+    expect(hasDatabaseUrl()).toBe(false);
+    expect(hasDatabaseUrl("")).toBe(false);
+    expect(hasDatabaseUrl("https://database.example.local")).toBe(false);
   });
 });

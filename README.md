@@ -45,6 +45,8 @@ npm run dev
 
 Open http://localhost:3000. Register through Supabase, or enable Temporary Development Login Mode below. Create a topic and concept, then open Visualization Studio → Binary Search. PostgreSQL is still required for workspace records; authentication and persistence are not simulated.
 
+If you authenticate before setting `DATABASE_URL`, Code2Mind opens a database setup page with the required variables instead of attempting a Prisma request. A valid but unreachable database is reported with a safe retry screen.
+
 ### Temporary Development Login Mode
 
 For local development only, copy the `CODE2MIND_DEV_*` placeholders from `.env.example` into an ignored `.env.local` file and set:

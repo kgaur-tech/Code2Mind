@@ -11,3 +11,5 @@ PostgreSQL is accessed through Prisma. The initial migration is in `prisma/migra
 All timestamps use `timestamptz`. Concept examples use JSONB because this flexible list is a single concept attribute. Indexes support owner lists, order, topic lookup, and recent concept lookup. Topic deletion cascades to its concepts and child topics. User deletion cascades to owned records.
 
 Prisma queries run only on the server with `DATABASE_URL`; direct migrations use `DIRECT_URL`. Prisma does not enforce Supabase RLS, so authenticated server actions and reads filter by verified ownership. Never connect browser code with database credentials.
+
+The authenticated route guard validates that `DATABASE_URL` is a PostgreSQL URL before making Prisma calls. Missing or malformed values lead to the database setup page. A syntactically valid but unreachable database is shown through the root error boundary; no in-memory persistence fallback is used.

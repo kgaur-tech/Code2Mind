@@ -21,3 +21,10 @@ test("invalid login credentials show an error instead of opening the workspace",
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test("database setup page gives actionable configuration steps", async ({ page }) => {
+  await page.goto("/setup/database");
+  await expect(page.getByRole("heading", { name: "Connect a PostgreSQL database" })).toBeVisible();
+  await expect(page.getByText("DATABASE_URL=postgresql://…")).toBeVisible();
+  await expect(page.getByText("DIRECT_URL=postgresql://…")).toBeVisible();
+});
