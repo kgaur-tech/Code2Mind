@@ -74,4 +74,15 @@ Playwright smoke tests cover the unauthenticated redirect and sign-in form. Real
 
 Deploy the Next.js app on Vercel, set the four environment variables in the deployment environment, and run `npm run db:deploy` as a controlled release step before routing traffic to a schema-dependent deployment. Add the deployed URL to Supabase Auth's allowed redirect URLs. Do not expose `DIRECT_URL` as a `NEXT_PUBLIC_` variable.
 
+## Windows OneDrive troubleshooting
+
+Next.js build output must be available locally. If `next dev` reports `EINVAL: invalid argument, readlink` for a path under `.next` while this project is in OneDrive, stop the dev server and pin only the generated Next.js cache to this device from PowerShell in the project root:
+
+```powershell
+attrib +P -U .next /S /D
+npm run dev
+```
+
+This keeps Next.js's generated output available offline without changing application source files.
+
 See [Architecture](docs/ARCHITECTURE.md), [Database](docs/DATABASE.md), and [Testing](docs/TESTING.md) for implementation details.
