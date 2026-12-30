@@ -2,7 +2,7 @@
 
 Phase 1 uses server actions instead of public REST routes. All actions run on the server, call `requireUser`, validate input, and return an `{ error }` or `{ success }` state for forms. The authenticated user's Supabase ID is the only accepted source of ownership.
 
-- `signIn` / `signUp`: validate email, password, and optional name, then call Supabase Auth.
+- `signIn` / `signUp`: validate email, password, and optional name. When the exact development-only feature flag is enabled, `signIn` verifies the server-configured fixed credentials and issues a signed session cookie; development registration is unavailable. Otherwise these actions use Supabase Auth as before.
 - `createTopic` / `updateTopic` / `deleteTopic`: validate the topic name and description and scope writes by `userId`.
 - `createConcept` / `updateConcept` / `deleteConcept`: validate fields, check topic ownership, and scope writes by `userId`.
 

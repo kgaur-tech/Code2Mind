@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Activity, BookOpen, Boxes, BrainCircuit, CircleHelp, Command, LayoutDashboard, LogOut, Settings2, Waypoints } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { clearDevelopmentSession, hasDevelopmentSessionCookie } from "@/lib/auth/development-session";
+import { isDevelopmentAuthEnabled } from "@/lib/auth/development";
 
 const links = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -12,6 +14,20 @@ const links = [
 
 async function signOut() {
   "use server";
+  const developmentMode = isDevelopmentAuthEnabled();
+  const hasDevelopmentCookie = await hasDevelopmentSessionCookie();
+  if (developmentMode && hasDevelopmentCookie) {
+    await clearDevelopmentSession();
+    if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+      try {
+        const supabase = await createSupabaseServerClient();
+        await supabase.auth.signOut();
+      } catch {
+        // The development cookie is already cleared; Supabase is optional in this mode.
+      }
+    }
+    redirect("/login");
+  }
   const supabase = await createSupabaseServerClient();
   await supabase.auth.signOut();
   redirect("/login");

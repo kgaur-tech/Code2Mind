@@ -7,8 +7,8 @@ Code2Mind is a private DSA learning workspace for topics, concepts, notes, and i
 ## Prerequisites
 
 - Node.js 22.18 or newer and npm.
-- A Supabase project with email/password authentication enabled.
-- A Supabase PostgreSQL connection string for `DATABASE_URL` and a direct connection string for `DIRECT_URL`.
+- A PostgreSQL database and connection strings for `DATABASE_URL` and `DIRECT_URL`.
+- A Supabase project with email/password authentication enabled for the normal login flow. Temporary Development Login Mode does not require Supabase Auth configuration.
 
 ## Install and configure
 
@@ -43,7 +43,20 @@ For a new development schema change, create and apply a migration with `npm run 
 npm run dev
 ```
 
-Open http://localhost:3000. Register through Supabase, create a topic and concept, then open Visualization Studio → Binary Search. Without valid Supabase and database settings the private workspace cannot load; authentication and persistence are not simulated.
+Open http://localhost:3000. Register through Supabase, or enable Temporary Development Login Mode below. Create a topic and concept, then open Visualization Studio → Binary Search. PostgreSQL is still required for workspace records; authentication and persistence are not simulated.
+
+### Temporary Development Login Mode
+
+For local development only, copy the `CODE2MIND_DEV_*` placeholders from `.env.example` into an ignored `.env.local` file and set:
+
+```dotenv
+CODE2MIND_DEV_AUTH=true
+CODE2MIND_DEV_EMAIL=<your-local-development-email>
+CODE2MIND_DEV_PASSWORD=<your-local-development-password>
+CODE2MIND_DEV_SESSION_SECRET=<a unique random secret with at least 32 characters>
+```
+
+Generate a session secret with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"` and place it directly in `.env.local`; do not commit it or print it in logs. Restart the dev server after changing environment values. The mode accepts only the configured credentials, creates an eight-hour signed HttpOnly session cookie, and remains disabled outside `NODE_ENV=development`. Database settings are still required for persisted topics and concepts; point them at a non-production database because this mode creates a local development user record. To disable it, set `CODE2MIND_DEV_AUTH=false` or remove the development variables, then restart the server. Supabase login and registration remain the normal flow when the mode is disabled.
 
 ## Checks
 
