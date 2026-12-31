@@ -15,7 +15,7 @@ When PostgreSQL configuration is missing or malformed, authenticated users are s
 ## Boundaries
 
 - `src/app`: routes and server-rendered pages.
-- `src/components`: reusable workspace shell and editors.
+- `src/components`: reusable workspace shell, editors, and the pointer-aware `SpotlightCard` surface. Pointer coordinates update CSS custom properties on the card, avoiding React render work; touch and reduced-motion behavior stays CSS-controlled.
 - `src/server/actions`: validated authenticated mutations.
 - `src/lib/auth`, `src/lib/supabase`, `src/lib/db`, `src/lib/validation`: infrastructure and boundary concerns.
 - `src/engine`: framework-independent algorithm execution and navigation.
